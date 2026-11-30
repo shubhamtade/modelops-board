@@ -1,0 +1,16 @@
+import { get, post, patch, del } from './client'
+const m = (slug) => `/models/${encodeURIComponent(slug)}`
+export const listModels = (params) => get('/models', params)
+export const getModel = (slug) => get(m(slug))
+export const createModel = (body) => post('/models', body)
+export const updateModel = (slug, body) => patch(m(slug), body)
+export const archiveModel = (slug) => del(m(slug))
+export const setMaintenance = (slug, maintenance) => post(`${m(slug)}/maintenance`, { maintenance })
+export const getVersions = (slug) => get(`${m(slug)}/versions`)
+export const createVersion = (slug, body) => post(`${m(slug)}/versions`, body)
+export const getDeployments = (slug) => get(`${m(slug)}/deployments`)
+export const getMetrics = (slug, range, version) => get(`${m(slug)}/metrics`, { range, version: version || undefined })
+export const getSummary = (slug, range, version) => get(`${m(slug)}/summary`, { range, version: version || undefined })
+export const getCompare = (slug, a, b, range) => get(`${m(slug)}/compare`, { a: a || undefined, b: b || undefined, range })
+export const getHealthChecks = (slug, limit = 50) => get(`${m(slug)}/health-checks`, { limit })
+export const getErrors = (slug, limit = 50) => get(`${m(slug)}/errors`, { limit })

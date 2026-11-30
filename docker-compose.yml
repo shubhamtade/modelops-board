@@ -1,0 +1,77 @@
+# Board:  docker compose up -d --build            -> UI http://localhost:8080  API http://localhost:8000
+# Demo:   docker compose --profile demo up -d --build
+# Demo apps are built from demo/Dockerfile (context = repo root); inside compose they report to http://api:8000.
+# The board's seeded health URLs point at localhost:900x; in compose, edit each model's health_url
+# to http://sentiment-api:9001/health etc. (Models page) if you want health checks to pass in Docker.
+
+x-demo: &demo
+  build:
+    context: .
+    dockerfile: demo/Dockerfile
+  profiles: [demo]
+  depends_on: [api]
+  environment: &demo-env
+    MODELOPS_URL: http://api:8000
+    MODELOPS_API_KEY: mo_live_demo_key_change_me
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on: [mongo]
+    environment:
+      MONGODB_URL: mongodb://mongo:27017
+    env_file:
+      - path: ./backend/.env
+        required: false
+    ports:
+      - "8000:8000"
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - "8080:80"
+
+  sentiment-api:
+    <<: *demo
+    environment:
+      <<: *demo-env
+      APP_DIR: sentiment-api
+      PORT: "9001"
+    ports: ["9001:9001"]
+
+  flaky-model:
+    <<: *demo
+    environment:
+      <<: *demo-env
+      APP_DIR: flaky-model
+      PORT: "9002"
+    ports: ["9002:9002"]
+
+  image-classifier:
+    <<: *demo
+    environment:
+      <<: *demo-env
+      APP_DIR: image-classifier
+      PORT: "9003"
+    ports: ["9003:9003"]
+
+  traffic:
+    <<: *demo
+    depends_on: [sentiment-api, flaky-model, image-classifier]
+    command: ["python", "/app/demo/traffic.py", "--rps", "6"]
+    environment:
+      SENTIMENT_HOST: sentiment-api
+      FLAKY_HOST: flaky-model
+      IMAGE_HOST: image-classifier
+
+volumes:
+  mongo_data:

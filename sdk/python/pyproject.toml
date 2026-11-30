@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "modelops-sdk"
+version = "0.1.0"
+description = "Python SDK for ModelOps Board - send request metrics from your ML service"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["httpx>=0.24"]
+
+[project.optional-dependencies]
+fastapi = ["fastapi>=0.100"]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["modelops"]

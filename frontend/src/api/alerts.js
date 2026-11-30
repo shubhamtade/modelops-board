@@ -1,0 +1,13 @@
+import { get, post, patch, del } from './client'
+export const listRules = (model) => get('/alert-rules', { model: model || undefined })
+export const createRule = (b) => post('/alert-rules', b)
+export const updateRule = (id, b) => patch(`/alert-rules/${id}`, b)
+export const deleteRule = (id) => del(`/alert-rules/${id}`)
+export const listChannels = () => get('/channels')
+export const createChannel = (b) => post('/channels', b)
+export const deleteChannel = (id) => del(`/channels/${id}`)
+export const testChannel = (id) => post(`/channels/${id}/test`)
+export const listIncidents = (params) => get('/incidents', params)
+export const getIncident = (id) => get(`/incidents/${id}`)
+export const ackIncident = (id, note) => post(`/incidents/${id}/ack`, note ? { note } : {})
+export const resolveIncident = (id, note) => post(`/incidents/${id}/resolve`, note ? { note } : {})
